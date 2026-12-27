@@ -2,16 +2,15 @@
 // Nothing is saved. No names, answers or calls are stored anywhere.
 import { DurableObject } from 'cloudflare:workers';
 
-const MAX_PEOPLE = 24, MAX_SIZE = 8192, PER_10S = 120;
+const MAX_PEOPLE = 24, MAX_SIZE = 8192, PER_10S = 120, SITES = ['dhamaal.playdhamaal.workers.dev'];
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), m = url.pathname.match(/^\/room\/([a-z]{4,8})$/);
-    if (!m) return env.ASSETS.fetch(req);
-    if (req.headers.get('Upgrade') !== 'websocket') return new Response('This address is only for the game.', { status: 426 });
+    if (!m || req.headers.get('Upgrade') !== 'websocket') return new Response('This address is only for the game.', { status: m ? 426 : 404 });
     // only our own page may open a room
-    const from = req.headers.get('Origin');
-    if (!from || new URL(from).host !== url.host) return new Response('No.', { status: 403 });
+    let from = ''; try { from = new URL(req.headers.get('Origin')).host; } catch {}
+    if (from !== url.host && !SITES.includes(from)) return new Response('No.', { status: 403 });
     return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req);
   }
 };
