@@ -3090,6 +3090,7 @@ function watchIn(s){const D=DHR();if(!D||!/^[a-z0-9]{12,20}$/.test(s))return;S.d
   const top=`<div class="wtop"><span>👁 <b>You are watching</b> <em data-raw>${O.c||''}</em></span><button class="soft" data-a="wrep"${O.rep?' disabled':''}>${O.rep?'Reported':'Report'}</button></div>`;
   if(O.G.ph==='lobby'||!O.last){host('smile','Sit. The show will start soon.');return top+`<h2 class="big">${O.last?'They are choosing the next game':'Opening the game...'}</h2>${O.last?tray():''}`}
   return top+o0().replace('You came in the middle. Watch now, and play the next game.','You can watch and react, but you cannot play.').replace(/<details class="mine vw" id="vw"/,'<details open class="mine vw" id="vw"')}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(S.view==='home'||S.view==='online'&&!O))lvGet()});
 
 Object.assign(A,OA,{how(){openHow(howKey())}});
 // 18+ check: asked once on each phone, before anything else can be seen
