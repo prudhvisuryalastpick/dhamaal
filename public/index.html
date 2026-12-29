@@ -250,6 +250,10 @@ html{overflow-x:clip}@media(max-width:345px){.pic button,.box .seg button{font-s
 @media(max-width:400px){.tools button{padding:4px 9px;font-size:13px}}
 
 .task,.panel h2.q{white-space:pre-line}.lq{display:grid;gap:8px;align-content:center;white-space:normal}.lq b{font-size:1.15em;overflow-wrap:anywhere}.lq span{font-size:.72em;font-weight:600;line-height:1.3}
+
+.mini2{display:flex;gap:8px;align-items:center}.battle .panel>#vw{position:fixed;top:8px;left:12px;right:12px;width:auto;z-index:30;margin:0}
+#vw:not([open]),#vw>summary{display:none}#vw{background:#fff;color:#0a1029;border:4px solid #ff8552;border-radius:20px;padding:12px;width:100%;box-sizing:border-box}#vw .roles li,#vw .secr{color:#fff}#vw>.note,#vw>.lab{color:#0a1029;opacity:1}
+.tools #vwb{background:#ff8552;color:#0a1029}.tools #vwb[aria-expanded=true]{background:#fff}
 </style>
 <main id="app" class="home">
 <section class="stage" id="stage" data-mood="smile">
@@ -287,7 +291,7 @@ html{overflow-x:clip}@media(max-width:345px){.pic button,.box .seg button{font-s
 <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <h1>Dhamaal</h1><span id="clock"></span>
 <p id="say" aria-live="polite"></p>
-<div class="tools"><button id="snd" aria-pressed="true">Sound on</button><button id="shr">Share</button><button id="quit" hidden>Home</button></div>
+<div class="tools"><button id="snd" aria-pressed="true" aria-label="Sound on">🔊</button><button id="vwb" hidden aria-expanded="false">View</button><button id="shr">Share</button><button id="quit" hidden>Home</button></div>
 </section>
 <section class="panel" id="panel"></section>
 </main>
@@ -817,7 +821,7 @@ best(){return `<h2 class="big">Who was the best actor?</h2><p>Everyone point tog
 poster(){drawPoster();return `<img id="pimg" class="poster" alt="Film poster: ${esc(S.d.title)}, ${TIER[S.d.tier][0]}, box office ${S.d.coll}">${btn('save','Save the poster')}<p class="note">"${S.d.say}" Madam Masala, film critic. The money is only a joke!</p>${S.alone?`<div class="two"><button class="soft" data-a="film">Make another film</button><button class="soft" data-a="home">Home</button></div>`:btn('next','Continue the show','soft')}`},
 battle(){const d=S.d,z=d.z,half=p=>{const l=d.lock[p],me=p?d.b:d.a,say=d.done===p?'Point!':d.done!=null?(d.done==='none'?'Nobody!':'Too slow!'):l>=0?'Wrong! Wait...':'';return `<div class="half" style="--p:${PC[(me+10)%10]}"><p class="bq">${z.q}</p><div class="opts">${z.o.map((o,i)=>`<button data-a="hit" data-v="${p}:${i}" class="${d.done!=null&&o===z.a?'yes':i===l?'no':''}"${l>=0||d.done!=null?' data-off':''}>${o}</button>`).join('')}</div><p class="bn"><b>${esc(nm(me))}</b><span>${say||d.s[p]}</span></p></div>`};
   const L1=d.lock[1],ms=d.done===1?'My point!':d.done===0?'Lucky tap.':d.done==='none'?'Nobody? Shame.':L1>=0?'Oh. I was joking.':'I am thinking...',ai=()=>`<div class="half ai" style="--p:#ffb81c">${madam(d.done===1?'smile':d.done===0||L1>=0?'shock':'flat')}<div><b>Madam Masala</b><p class="bub">${ms}</p>${d.done!=null&&z.x?`<p class="kn"><b>Did you know?</b> ${z.x}</p>`:''}</div></div>`,solo=S.type==='solo';
-  return `${solo?ai():half(1)}<div class="mid${solo?' one':''}"><b>${d.s[1]}</b><button class="mini" data-a="home2">End</button><b>${d.s[0]}</b></div>${half(0)}`},
+  return `${solo?ai():half(1)}<div class="mid${solo?' one':''}"><b>${d.s[1]}</b><span class="mini2"><button class="mini" data-a="vwt">View</button><button class="mini" data-a="home2">Home</button></span><b>${d.s[0]}</b></div>${half(0)}`},
 bwin(){const d=S.d;return `<p>Winner of the battle</p><h2 class="big">${esc(nm(d.w))}</h2><p class="score">${Math.max(...d.s)} : ${Math.min(...d.s)}</p><p>${d.l<0?'Madam Masala says: "I let you win, darling."':esc(nm(d.l))+', get ready for your punishment.'}</p>${btn('bnext',d.l<0?'Continue':d.w<0?'Take my punishment':'Punish the loser')}${tray()}`},
 score(){return `<h2 class="big">${esc(nm(S.turn))}</h2><p class="score">${S.got}</p><p>out of ${100*S.mult}</p>${S.mult>1?'<p><b>Double points</b></p>':''}${S.bet?`<p class="tagj">${esc(S.bet)}</p>`:''}${btn('next','Continue')}${S.type==='solo'?'':tray()}`},
 award(){const n=S.aw.length;host('smile','Award time! Vote honestly.');return `${n?'':S.cut?'<p>Time is up! The unfinished round does not count.</p>':'<p>Surprise! The show is over.</p>'}<h2 class="big">${AW[n]}</h2><p>Everyone point together. Who wins this award?</p><div class="opts">${S.names.map((_,i)=>`<button data-a="aw" data-v="${i}">${esc(nm(i))}</button>`).join('')}</div>`},
@@ -963,12 +967,12 @@ fnext(){S.d.o[S.d.f]===S.d.a?advance():payUp(S.turn,'Wrong answer!')},
 aw(v){S.aw.push(+v);good();if(S.aw.length<AW.length)show('award'),$('panel').scrollTop=0;else{show('final');fan();confetti(110)}},
 setup(){endFilm();S.only='';if(S.type==='solo'){S.type='group';S.names=fit('group',S.nm.group)}show('setup')},
 solo(){endFilm();S.only='puzzle';S.nm[S.type]=S.names;S.type='solo';S.names=fit('solo',S.nm.solo);show('setup');firstTime('solo')},home(){stop();endFilm();S.only='';show('home')},
-game(k){if(k==='x')k=pick(Object.keys(R).filter(q=>q!=='puzzle'));if(k==='film')return A.film();S.only=k;const ok=fits(k);if(!ok.some(t=>t[0]===S.type||t[0]==='couple'&&S.type==='couples')){S.nm[S.type]=S.names;S.type='group';S.names=fit('group',S.nm.group)}if(NEED[k]&&S.type==='group')while(S.names.length<NEED[k])S.names.push('');tidy();show('setup');good();firstTime(k)},home2(){const b=$('panel').querySelector('[data-a=home2]');if(enT(b)==='End'){b.textContent='Sure?';return}stop();S.only='';show('home')},
+game(k){if(k==='x')k=pick(Object.keys(R).filter(q=>q!=='puzzle'));if(k==='film')return A.film();S.only=k;const ok=fits(k);if(!ok.some(t=>t[0]===S.type||t[0]==='couple'&&S.type==='couples')){S.nm[S.type]=S.names;S.type='group';S.names=fit('group',S.nm.group)}if(NEED[k]&&S.type==='group')while(S.names.length<NEED[k])S.names.push('');tidy();show('setup');good();firstTime(k)},home2(){const b=$('panel').querySelector('[data-a=home2]');if(enT(b)==='Home'){b.textContent='Sure?';return}stop();S.only='';show('home')},
 async copy(){const o=board(),t=`Dhamaal results\n${o.map((r,i)=>`${i+1}. ${nm(r[1])}: ${r[0]}`).join('\n')}\n${S.aw.map((p,i)=>`${AW[i]}: ${nm(p)}`).join('\n')}`;let y=1;try{await navigator.clipboard.writeText(t)}catch(e){y=0}const cb=$('copy');if(cb)cb.textContent=y?'Copied':'Copy blocked. Take a screenshot'}};
 $('panel').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a=hit]');if(b)A.hit(b.dataset.v)});
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.dataset.a==='hit'&&e.detail)return;const id=b.id,a=b.dataset.a;A[a](b.dataset.v);if(S.view==='setup'||S.view==='actors'){S.nm[S.type]=S.names;save()}if(id&&!b.isConnected)$(id)?.focus({preventScroll:true})});
 $('panel').addEventListener('input',e=>{if(e.target.dataset.i)S.names[+e.target.dataset.i]=e.target.value;else if(e.target.id==='own')S.own=e.target.value;if(S.view==='setup'||S.view==='actors')S.nm[S.type]=S.names;save()});
-const snd=()=>{$('snd').textContent=S.sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',S.sound)};
+const snd=()=>{$('snd').textContent=S.sound?'🔊':'🔇';$('snd').setAttribute('aria-label',TX(S.sound?'Sound on':'Sound off'));$('snd').setAttribute('aria-pressed',S.sound)};
 $('snd').onclick=()=>{S.sound=!S.sound;snd();good();save()};
 setInterval(clock,1000);
 // ---- online: everybody on their own phone, talking on a WhatsApp call ----
@@ -2827,7 +2831,7 @@ $('quit').onclick=()=>{const v=S.view,q=$('quit'),free=['setup','actors','storie
   if(!free&&!q.dataset.sure){q.dataset.sure=1;q.textContent='Tap again';clearTimeout(q.tm);q.tm=setTimeout(()=>{delete q.dataset.sure;q.textContent='Home'},3000);return}
   clearTimeout(q.tm);delete q.dataset.sure;q.textContent='Home';if(v==='online'&&O)oleave('');A.home()};
 // typed text stays when the screen changes under it
-{const s0=show;show=v=>{const p=$('panel'),k=[...p.querySelectorAll('input.keep')].map(e=>[e.id,e.value]),f=document.activeElement?.id,d=[...p.querySelectorAll('details[id]')].map(e=>[e.id,e.open]);s0(v);$('shr').textContent='Share';if(v!=='online'&&S.names.length>1&&!['home','setup','actors','stories','cast','final','award','gate'].includes(v)&&S.type!=='solo'&&!p.querySelector('#vw'))p.insertAdjacentHTML('beforeend',view1());for(const [i,x] of k){const e=$(i);if(e){e.value=x;if(i===f)e.focus({preventScroll:true})}}for(const [i,x] of d){const e=$(i);if(e)e.open=x}}}
+{const s0=show;show=v=>{const p=$('panel'),k=[...p.querySelectorAll('input.keep')].map(e=>[e.id,e.value]),f=document.activeElement?.id,d=[...p.querySelectorAll('details[id]')].map(e=>[e.id,e.open]);s0(v);$('shr').textContent='Share';if(v!=='online'&&S.names.length&&!['home','setup','actors','stories','final','award','gate'].includes(v)&&!p.querySelector('#vw'))p.insertAdjacentHTML('afterbegin',view1());for(const [i,x] of k){const e=$(i);if(e){e.value=x;if(i===f)e.focus({preventScroll:true})}}for(const [i,x] of d){const e=$(i);if(e)e.open=x}vwb()}}
 // ---- reactions with names ----
 const RXI=(l,s,b)=>[l,s,b];
 Object.assign(RX,{
@@ -2859,7 +2863,8 @@ const okd=p=>{const a=ans(p);return !!a.all||L0(a.ok).includes(O.me)};
 function secretOf(p){const G=O.G,a=ans(p);if(G.ph==='tod')return `${a.k==='dare'?'Dare':'Truth'}</small><p class="task">${esc(a.t)}</p><small>`;if(G.ph==='cha')return `The word</small><p class="task">${esc(a.wd)}</p><small>`;if(G.ph==='th')return `The role</small><p class="task">${ROLES[G.th.r[p]][0]}</p><small>`;if(G.ph==='li')return G.li.liar===p?'The card</small><p class="task">You are the liar!</p><small>':`The secret word is</small><p class="task">${esc(G.li.w[0])}</p><small>`;if(G.ph==='film')return `Secret twist</small><p class="task">${esc(G.twt)}</p><small>`;return ''}
 const wants=()=>folk().filter(x=>x.p!==O.me&&x.a.r===O.G.rn&&x.a.av===O.me&&!L0(O.a.ok).includes(x.p)&&!L0(O.a.no).includes(x.p));
 const askBox=()=>secrets().includes(O.me)&&!O.a.all?wants().map(x=>`<div class="askb"><p><b data-raw>${esc(x.n)}</b> <span>wants to see your secret.</span></p><div class="two">${btn('oallow','Allow','hit',x.p)}${btn('odeny','No','lie',x.p)}</div></div>`).join(''):'';
-function view1(){const wt=['tturn','pass','forfeit','talk','cha','score','wrong'].includes(S.view)?S.turn:-9;return `<details class="mine vw" id="vw"><summary>View</summary><ul class="roles">${S.names.map((_,i)=>`<li${i===wt?' class="now"':''}><span><span data-raw>${esc(nm(i))}</span>${i===wt?'<small>Playing now</small>':''}</span><b>${S.scores[i]||0}</b></li>`).join('')}</ul></details>`}
+const vwb=()=>{const e=$('vw'),b=$('vwb');b.hidden=!e;b.textContent='View';b.setAttribute('aria-expanded',!!e?.open)};$('vwb').onclick=()=>{const e=$('vw');if(!e)return;e.open=!e.open;vwb();good();if(e.open)scrollTo(0,0)};
+function view1(){const wt=['tturn','pass','forfeit','talk','cha','score','wrong'].includes(S.view)?S.turn:-9;return `<details class="mine vw" id="vw"><summary>View</summary><ul class="roles">${S.names.map((_,i)=>`<li${i===wt?' class="now"':''}><span><span data-raw>${esc(nm(i))}</span>${i===wt?'<small>Playing now</small>':''}</span><b>${S.scores[i]||0}</b></li>`).join('')}${S.type==='solo'?`<li><span><span>Madam Masala</span></span><b>${S.mad||0}</b></li>`:''}</ul></details>`}
 function viewBox(){const G=O.G;if(G.ph==='lobby'||!G.list.length)return '';const sec=judge()?[]:secrets().filter(p=>p!==O.me),pts=p=>(+G.sc?.[p]||0)+(['res','fin'].includes(G.ph)?0:(+G.tp?.[p]||0)+(+G.an?.s?.[p]||0)),now=rxTo();
   return `<details class="mine vw" id="vw"><summary>View</summary><ul class="roles">${G.list.map(x=>`<li${x.p===now?' class="now"':''}><span><span data-raw>${esc(x.n)}</span><small>${x.p===now?'Playing now':x.p===O.me?'You':folk().some(f=>f.p===x.p)?'In the room':'Left the room'}</small></span><b>${pts(x.p)}</b></li>`).join('')}</ul>${sec.length?`<p class="lab">Secrets</p>${G.ph==='th'||G.ph==='li'?'<p class="note">Seeing a secret can spoil this game. Use it only for fun.</p>':''}${sec.map(p=>{const a=ans(p),no=L0(a.no).includes(O.me);return okd(p)?`<div class="secr"><b data-raw>${on1(p)}</b><small>${secretOf(p)}</small></div>`:O.a.av===p?`<p class="note"><b data-raw>${on1(p)}</b> <span>${no?'said no.':'got your request. Waiting...'}</span></p>`:`<button class="soft" data-a="oask2" data-v="${p}">${G.ph==='tod'||G.ph==='cha'?'Ask to see the card':`Ask ${on1(p)} to show the secret`}</button>`}).join('')}`:'<p class="note">There is no secret now. Everybody sees the same thing.</p>'}</details>`}
 Object.assign(OA,{oask2(p){say({av:p});beep([600,0,.06])},oallow(p){say({ok:[...L0(O.a.ok),p]});good()},odeny(p){say({no:[...L0(O.a.no),p]})},oall(){say({all:1});good()}});
@@ -2972,7 +2977,7 @@ V.wrong=()=>{const d=S.d,n=d.v.length,b=d.v.filter(x=>!x).length;return timer()+
 A.next=()=>{if(S.pun){S.pun=false;return payUp(S.turn,'Three mistakes!')}n0()}}
 // ---- what every phone shows around the game ----
 {const o0=online2;online2=tag=>{const G=O.G,h=isHost();if(G.ph==='rap'||G.ph==='wr')return askOn(tag,h?'<button class="soft" data-a="oforce">Skip this player</button>':'');let x=o0(tag);if(G.ph==='th')x=x.replace('<div class="rx"',betBox()+'<div class="rx"');return x}}
-{const o0=online;online=V.online=()=>{if(!O)return o0();const G=O.G,x=o0();if(G.ph==='lobby')return x;return askBox()+x+(x.includes('callb')?'':callBtn('soft callb'))+viewBox()}}
+{const o0=online;online=V.online=()=>{if(!O)return o0();const G=O.G,x=o0();if(G.ph==='lobby')return x;return askBox()+viewBox()+x+(x.includes('callb')?'':callBtn('soft callb'))}}
 const xKey=()=>{const G=O.G,F=folk();return [G.call,G.tmode,G.ask&&['k','n','d','q'].map(x=>ans(G.ask)[x]),G.lose&&ans(G.lose).pc,G.pd,wants().map(x=>x.p),F.filter(x=>x.a.r===G.rn).map(x=>[x.a.wq,L0(x.a.ok).includes(O.me),x.a.all,L0(x.a.no).includes(O.me)]),G.ph==='lobby'?0:F.length,O.a.av,O.a.all,O.a.rv,O.a.ch,O.a.pc,G.turn&&[ans(G.turn).rv,ans(G.turn).st,L0(ans(G.turn).ok).length],O.H?.stl,G.tp,G.sc]};
 Object.assign(GUIDE,{
 wrong:[['One player answers. Somebody else holds the phone and reads aloud.','The questions are very easy, but every answer must be WRONG.','You have 3 seconds. A right answer or silence is a mistake.','Three mistakes, and you pick a punishment card.'],[['A wrong answer','+10'],['Three mistakes','A punishment']],'Do not think. Say the silliest thing you can.'],
@@ -3011,7 +3016,7 @@ letr(){if(S.type==='solo')return battle();S.d={q:Array.from({length:10},()=>letr
 const hintBox=q=>{const [a,b='']=q.split('¦')[0].split('\n');return `<div class="q lq"><b data-raw>${esc(a)}</b><span data-raw>${esc(b)}</span></div>`},ansBox=q=>{const a=q.split('¦')[1];return a?`<details class="mine" id="lans"><summary>Answer (the player must not look)</summary><p class="big" data-raw><b>${esc(a)}</b></p></details>`:'<p class="note">Any word that fits is right.</p>'};
 V.letr=()=>{const d=S.d,n=d.v.length;return timer()+hintBox(d.q[n]||'')+`<div class="two td">${btn('lv','Right word','hit','1')}${btn('lv','Wrong word','lie','0')}</div>${ansBox(d.q[n]||'')}<button class="soft" data-a="lsh"${d.qs?'':' disabled'}>Shuffle (${d.qs} left)</button><p class="note">Word ${n+1} of 10</p>`};
 Object.assign(A,{lv(v){const d=S.d;d.v.push(+v);+v?good():bad();if(d.v.length>9)return A.finish();show('letr');if($('lans'))$('lans').open=false},
-lsh(){const d=S.d;if(!d.qs)return;d.qs--;d.q[d.v.length]=letrQ(md());show('letr')},
+vwt(){$('vwb').onclick()},lsh(){const d=S.d;if(!d.qs)return;d.qs--;d.q[d.v.length]=letrQ(md());show('letr')},
 stn(v){S.nw=+v;makeAct();show('act')},sgm(v){S.only=v;show('setup')}});
 {const f0=A.finish;A.finish=()=>{if(S.view!=='letr')return f0();stop();A.give(S.d.v.filter(x=>x).length*10)}}
 {const a0=V.act;V.act=()=>{const h=a0();return S.round==='stry'?h.replace('<button class="go"',seg('stn',S.nw===2?2:4,[[2,'2 words'],[4,'4 words']],'pair')+'<button class="go"'):S.round==='task'?h+'<button class="soft" data-a="give" data-v="0">Skip, 0 points</button>':h}}
