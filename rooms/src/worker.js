@@ -13,7 +13,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url), m = url.pathname.match(/^\/room\/([a-z]{4,8})$/), sh = url.pathname.match(/^\/(show|watch)\/([a-z0-9]{12,20})$/);
     const hall = () => env.ROOM.get(env.ROOM.idFromName('hall'));
-    if (url.pathname === '/shows') return Response.json(await hall().list(), { headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
+    if (url.pathname === '/shows') return Response.json(url.searchParams.get('v') === '2' ? await hall().list2() : (await hall().list2()).l.slice(0, 30), { headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
     if (url.pathname === '/reports') {
       const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(url.searchParams.get('k') || ''));
       if ([...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('') !== REPORTS_KEY) return new Response('No.', { status: 403 });
@@ -50,7 +50,12 @@ export class Room extends DurableObject {
     server.send(JSON.stringify({ you: id, ask: this.others(server).length > 0 }));
     // the phones already here send their latest state to the new one
     this.tell(server, JSON.stringify({ hello: id }));
+    this.ctx.waitUntil(this.count());
     return new Response(null, { status: 101, webSocket: client });
+  }
+  async count(but) {
+    const n = this.ctx.getWebSockets().filter(w => w !== but && w.readyState === 1 && !w.deserializeAttachment()?.k).length;
+    try { await this.hall().cnt(this.ctx.id.toString().slice(0, 20), n); } catch {}
   }
   others(ws) { return this.ctx.getWebSockets().filter(w => w !== ws && w.readyState === 1); }
   tell(ws, text, to) {
@@ -76,6 +81,7 @@ export class Room extends DurableObject {
     if (at?.k) { try { ws.close(1000, 'bye'); } catch {} return this.showGone(ws, at); }
     this.tell(ws, JSON.stringify({ bye: id }));
     try { ws.close(1000, 'bye'); } catch {}
+    return this.count(ws);
   }
 
   // ---- one public game: the host's phone sends what the screen needs, watchers can only send a reaction ----
@@ -134,11 +140,17 @@ export class Room extends DurableObject {
     await this.hall().drop(sid); await this.ctx.storage.put('sid', ''); await this.ctx.storage.setAlarm(Date.now() + 21600000);
   }
   // ---- the list of public games ----
-  async list() {
-    const L = [], now = Date.now();
+  // up to 100 games in the list (most watched first), and the real totals. The answer is kept for 5 seconds.
+  async list2() {
+    const now = Date.now(); if (this.lc && now - this.lc.t < 5000) return this.lc.v;
+    const L = []; let people = 0;
     for (const [k, x] of await this.ctx.storage.list({ prefix: 'S:' })) if (now - x.t > OLD) await this.ctx.storage.delete(k); else L.push({ s: k.slice(2), g: x.g, n: x.n, c: x.c, t: x.t });
-    return L.sort((a, b) => b.c - a.c || b.t - a.t).slice(0, 30).map(({ t, ...x }) => x);
+    for (const [k, x] of await this.ctx.storage.list({ prefix: 'N:' })) if (now - x.t > 10800000) await this.ctx.storage.delete(k); else people += x.n;
+    const v = { l: L.sort((a, b) => b.c - a.c || b.t - a.t).slice(0, 100).map(({ t, ...x }) => x), games: L.length, people };
+    this.lc = { t: now, v }; return v;
   }
+  // only a number for each room, never the code or the names
+  async cnt(id, n) { if (n > 1) await this.ctx.storage.put('N:' + id, { n, t: Date.now() }); else await this.ctx.storage.delete('N:' + id); }
   async put(sid, x) { await this.ctx.storage.put('S:' + sid, { ...x, t: Date.now() }); }
   async drop(sid) { await this.ctx.storage.delete('S:' + sid); const v = [...(await this.ctx.storage.list({ prefix: 'V:' + sid + ':' })).keys()]; if (v.length) await this.ctx.storage.delete(v); }
   // three different people report a game: it closes by itself
